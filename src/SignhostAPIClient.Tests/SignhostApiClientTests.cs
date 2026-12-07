@@ -737,4 +737,26 @@ public class SignhostApiClientTests
 
 		mockHttp.VerifyNoOutstandingExpectation();
 	}
+
+	[Fact]
+	public async Task When_GetTeams_is_called_Then_the_teams_should_be_returned()
+	{
+		MockHttpMessageHandler mockHttp = new();
+		mockHttp
+			.Expect(HttpMethod.Get, "http://localhost/api/teams")
+			.Respond(
+				"application/json",
+				"""[{ "Id": "0f8fad5b-d9cb-469f-a165-70867728950e", "Name": "Sales" }, { "Id": "6ba7b810-9dad-11d1-80b4-00c04fd430c8", "Name": "Legal" }]""");
+
+		using var httpClient = mockHttp.ToHttpClient();
+		SignhostApiClient signhostApiClient = new(settings, httpClient);
+
+		var teams = await signhostApiClient.GetTeamsAsync();
+
+		teams.Should().HaveCount(2);
+		teams[0].Id.Should().Be(Guid.Parse("0f8fad5b-d9cb-469f-a165-70867728950e"));
+		teams[0].Name.Should().Be("Sales");
+		teams[1].Name.Should().Be("Legal");
+		mockHttp.VerifyNoOutstandingExpectation();
+	}
 }

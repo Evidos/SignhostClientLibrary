@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Http;
@@ -257,6 +258,19 @@ public class SignhostApiClient
 			.ReadAsStreamAsync()
 #endif
 			.ConfigureAwait(false);
+	}
+
+	/// <inheritdoc />
+	public async Task<IReadOnlyList<Team>> GetTeamsAsync(
+		CancellationToken cancellationToken = default)
+	{
+		var result = await client
+			.GetAsync("teams", cancellationToken)
+			.EnsureSignhostSuccessStatusCodeAsync()
+			.ConfigureAwait(false);
+
+		return await result.Content.FromJsonAsync<List<Team>>().ConfigureAwait(false)
+			?? throw new InvalidOperationException("Failed to deserialize the teams.");
 	}
 
 	/// <inheritdoc />

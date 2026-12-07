@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -135,5 +136,13 @@ public interface ISignhostApiClient
 	/// <returns>Returns a stream containing the receipt data.</returns>
 	Task<Stream> GetReceiptAsync(
 		string transactionId,
+		CancellationToken cancellationToken = default);
+
+	/// <summary>
+	/// Gets the teams the caller is a member of.
+	/// </summary>
+	/// <param name="cancellationToken">A cancellation token.</param>
+	/// <returns>The teams of the caller, empty when the caller is not in a team.</returns>
+	Task<IReadOnlyList<Team>> GetTeamsAsync(
 		CancellationToken cancellationToken = default);
 }
