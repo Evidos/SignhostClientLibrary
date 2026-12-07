@@ -274,6 +274,23 @@ public class SignhostApiClient
 	}
 
 	/// <inheritdoc />
+	public async Task SetTransactionTeamAsync(
+		string transactionId,
+		Guid? teamId,
+		CancellationToken cancellationToken = default)
+	{
+		transactionId.ThrowIfNullOrEmpty(nameof(transactionId));
+
+		await client
+			.PutAsync(
+				"transaction".JoinPaths(transactionId, "team"),
+				JsonContent.From(new SetTransactionTeamRequest { TeamId = teamId }),
+				cancellationToken)
+			.EnsureSignhostSuccessStatusCodeAsync()
+			.ConfigureAwait(false);
+	}
+
+	/// <inheritdoc />
 	public async Task<Stream> GetDocumentAsync(
 		string transactionId,
 		string fileId,

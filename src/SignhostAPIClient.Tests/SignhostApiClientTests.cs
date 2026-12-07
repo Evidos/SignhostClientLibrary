@@ -759,4 +759,66 @@ public class SignhostApiClientTests
 		teams[1].Name.Should().Be("Legal");
 		mockHttp.VerifyNoOutstandingExpectation();
 	}
+
+	[Fact]
+	public async Task When_SetTransactionTeam_is_called_with_a_team_Then_the_request_body_should_contain_the_team_id()
+	{
+		MockHttpMessageHandler mockHttp = new();
+		mockHttp
+			.Expect(HttpMethod.Put, "http://localhost/api/transaction/transactionId/team")
+			.WithContent("""{"TeamId":"0f8fad5b-d9cb-469f-a165-70867728950e"}""")
+			.Respond(HttpStatusCode.NoContent);
+
+		using var httpClient = mockHttp.ToHttpClient();
+		SignhostApiClient signhostApiClient = new(settings, httpClient);
+
+		await signhostApiClient.SetTransactionTeamAsync(
+			"transactionId",
+			Guid.Parse("0f8fad5b-d9cb-469f-a165-70867728950e"));
+
+		mockHttp.VerifyNoOutstandingExpectation();
+	}
+
+	[Fact]
+	public async Task When_SetTransactionTeam_is_called_with_null_Then_the_request_body_should_contain_a_null_team_id()
+	{
+		MockHttpMessageHandler mockHttp = new();
+		mockHttp
+			.Expect(HttpMethod.Put, "http://localhost/api/transaction/transactionId/team")
+			.WithContent("""{"TeamId":null}""")
+			.Respond(HttpStatusCode.NoContent);
+
+		using var httpClient = mockHttp.ToHttpClient();
+		SignhostApiClient signhostApiClient = new(settings, httpClient);
+
+		await signhostApiClient.SetTransactionTeamAsync("transactionId", null);
+
+		mockHttp.VerifyNoOutstandingExpectation();
+	}
+
+	[Fact]
+	public async Task When_SetTransactionTeam_returns_not_found_Then_a_NotFoundException_should_be_thrown()
+	{
+		var responseBody = """
+			{
+				"type": "https://tools.ietf.org/html/rfc7231#section-6.5.4",
+				"title": "Not Found",
+				"status": 404,
+				"detail": "Team not found."
+			}
+			""";
+
+		MockHttpMessageHandler mockHttp = new();
+		mockHttp
+			.Expect(HttpMethod.Put, "http://localhost/api/transaction/transactionId/team")
+			.Respond(HttpStatusCode.NotFound, new StringContent(responseBody));
+
+		using var httpClient = mockHttp.ToHttpClient();
+		SignhostApiClient signhostApiClient = new(settings, httpClient);
+
+		Func<Task> act = () => signhostApiClient.SetTransactionTeamAsync("transactionId", Guid.NewGuid());
+
+		await act.Should().ThrowAsync<NotFoundException>();
+		mockHttp.VerifyNoOutstandingExpectation();
+	}
 }
