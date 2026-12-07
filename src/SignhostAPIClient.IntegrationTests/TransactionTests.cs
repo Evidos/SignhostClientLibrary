@@ -426,4 +426,42 @@ public class TransactionTests
 		// Assert
 		await act.Should().NotThrowAsync();
 	}
+
+	[Fact]
+	public async Task Given_a_team_When_transaction_is_created_for_it_Then_the_team_is_returned_and_can_be_cleared()
+	{
+		// Arrange - Needs an account that is a member of at least one team
+		var teams = await Client.GetTeamsAsync();
+		teams.Should().NotBeEmpty(because: "the test account must be a member of a team");
+		var team = teams[0];
+
+		CreateTransactionRequest transaction = new() {
+			Reference = $"TeamTest-{DateTime.UtcNow:yyyyMMddHHmmss}",
+			TeamId = team.Id,
+			SendEmailNotifications = false,
+			Signers = [
+				new() {
+					Id = "signer1",
+					Email = "test@example.com",
+					SendSignRequest = false,
+				}
+			]
+		};
+
+		// Act - Create and read back
+		var createdTransaction = await Client.CreateTransactionAsync(transaction);
+		var retrievedTransaction = await Client.GetTransactionAsync(createdTransaction.Id);
+
+		// Assert
+		retrievedTransaction.Team.Should().NotBeNull();
+		retrievedTransaction.Team!.Id.Should().Be(team.Id);
+		retrievedTransaction.Team.Name.Should().Be(team.Name);
+
+		// Act - Make the transaction personal
+		await Client.SetTransactionTeamAsync(createdTransaction.Id, null);
+		var personalTransaction = await Client.GetTransactionAsync(createdTransaction.Id);
+
+		// Assert
+		personalTransaction.Team.Should().BeNull();
+	}
 }
