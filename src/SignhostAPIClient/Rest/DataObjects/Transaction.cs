@@ -46,4 +46,10 @@ public class Transaction
 	public bool SendEmailNotifications { get; set; }
 
 	public dynamic? Context { get; set; }
+
+	/// <summary>
+	/// Gets or sets the team the <see cref="Transaction"/> belongs to.
+	/// Null when the transaction is personal.
+	/// </summary>
+	public Team? Team { get; set; }
 }
