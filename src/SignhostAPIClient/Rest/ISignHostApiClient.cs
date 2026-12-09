@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -135,5 +137,31 @@ public interface ISignhostApiClient
 	/// <returns>Returns a stream containing the receipt data.</returns>
 	Task<Stream> GetReceiptAsync(
 		string transactionId,
+		CancellationToken cancellationToken = default);
+
+	/// <summary>
+	/// Gets the teams the caller is a member of.
+	/// </summary>
+	/// <param name="cancellationToken">A cancellation token.</param>
+	/// <returns>The teams of the caller, empty when the caller is not in a team.</returns>
+	Task<IReadOnlyList<Team>> GetTeamsAsync(
+		CancellationToken cancellationToken = default);
+
+	/// <summary>
+	/// Assigns an existing transaction to a team, or makes it personal.
+	/// </summary>
+	/// <remarks>
+	/// Only the sender of the transaction can change its team. To assign or
+	/// move it to a team the sender must be a member of that team; removing
+	/// it from a team doesn't require membership of the current team.
+	/// </remarks>
+	/// <param name="transactionId">A valid transaction Id of an existing transaction.</param>
+	/// <param name="teamId">The team to assign the transaction to,
+	/// or null to make the transaction personal to the caller.</param>
+	/// <param name="cancellationToken">A cancellation token.</param>
+	/// <returns>A Task.</returns>
+	Task SetTransactionTeamAsync(
+		string transactionId,
+		Guid? teamId,
 		CancellationToken cancellationToken = default);
 }
