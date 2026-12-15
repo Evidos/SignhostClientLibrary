@@ -52,4 +52,17 @@ public class Transaction
 	/// Null when the transaction is personal.
 	/// </summary>
 	public Team? Team { get; set; }
+
+	/// <summary>
+	/// Gets or sets the user who cancelled the <see cref="Transaction"/>.
+	/// Null when it was not cancelled, or was cancelled before this was
+	/// recorded.
+	/// </summary>
+	public TransactionActor? CancelledBy { get; set; }
+
+	/// <summary>
+	/// Gets or sets the user who deleted the <see cref="Transaction"/>.
+	/// Null when it was not deleted, or was deleted before this was recorded.
+	/// </summary>
+	public TransactionActor? DeletedBy { get; set; }
 }

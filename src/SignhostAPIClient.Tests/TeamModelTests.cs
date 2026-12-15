@@ -52,6 +52,29 @@ public class TeamModelTests
 	}
 
 	[Fact]
+	public void Transaction_with_CancelledBy_should_deserialize_the_user()
+	{
+		string json = $$"""{ "Id": "t1", "CancelledBy": { "Id": "{{TeamId}}", "Email": "member@example.com" } }""";
+
+		var transaction = JsonSerializer.Deserialize<Transaction>(json, SignhostJsonSerializerOptions.Default);
+
+		transaction!.CancelledBy!.Id.Should().Be(TeamId);
+		transaction.CancelledBy.Email.Should().Be("member@example.com");
+		transaction.DeletedBy.Should().BeNull();
+	}
+
+	[Fact]
+	public void Transaction_with_DeletedBy_of_a_removed_user_should_deserialize_a_null_email()
+	{
+		string json = $$"""{ "Id": "t1", "DeletedBy": { "Id": "{{TeamId}}", "Email": null } }""";
+
+		var transaction = JsonSerializer.Deserialize<Transaction>(json, SignhostJsonSerializerOptions.Default);
+
+		transaction!.DeletedBy!.Id.Should().Be(TeamId);
+		transaction.DeletedBy.Email.Should().BeNull();
+	}
+
+	[Fact]
 	public void PostbackTransaction_with_Team_should_deserialize_the_team()
 	{
 		string json = $$"""{ "Id": "t1", "Checksum": "abc", "Team": { "Id": "{{TeamId}}", "Name": "Sales" } }""";
