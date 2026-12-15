@@ -54,24 +54,26 @@ public class TeamModelTests
 	[Fact]
 	public void Transaction_with_CancelledBy_should_deserialize_the_user()
 	{
-		string json = $$"""{ "Id": "t1", "CancelledBy": { "Id": "{{TeamId}}", "Email": "member@example.com" } }""";
+		string json = $$"""{ "Id": "t1", "CancelledBy": { "Id": "{{TeamId}}", "Email": "member@example.com", "Timestamp": "2026-12-15T13:00:00+01:00" } }""";
 
 		var transaction = JsonSerializer.Deserialize<Transaction>(json, SignhostJsonSerializerOptions.Default);
 
 		transaction!.CancelledBy!.Id.Should().Be(TeamId);
 		transaction.CancelledBy.Email.Should().Be("member@example.com");
+		transaction.CancelledBy.Timestamp.Should().Be(new DateTimeOffset(2026, 12, 15, 13, 0, 0, TimeSpan.FromHours(1)));
 		transaction.DeletedBy.Should().BeNull();
 	}
 
 	[Fact]
 	public void Transaction_with_DeletedBy_of_a_removed_user_should_deserialize_a_null_email()
 	{
-		string json = $$"""{ "Id": "t1", "DeletedBy": { "Id": "{{TeamId}}", "Email": null } }""";
+		string json = $$"""{ "Id": "t1", "DeletedBy": { "Id": "{{TeamId}}", "Email": null, "Timestamp": "2026-12-15T13:00:00+01:00" } }""";
 
 		var transaction = JsonSerializer.Deserialize<Transaction>(json, SignhostJsonSerializerOptions.Default);
 
 		transaction!.DeletedBy!.Id.Should().Be(TeamId);
 		transaction.DeletedBy.Email.Should().BeNull();
+		transaction.DeletedBy.Timestamp.Should().Be(new DateTimeOffset(2026, 12, 15, 13, 0, 0, TimeSpan.FromHours(1)));
 	}
 
 	[Fact]

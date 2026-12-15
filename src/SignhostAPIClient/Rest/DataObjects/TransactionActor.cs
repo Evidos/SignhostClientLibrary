@@ -17,4 +17,9 @@ public class TransactionActor
 	/// longer exists.
 	/// </summary>
 	public string? Email { get; set; }
+
+	/// <summary>
+	/// Gets or sets when the action was performed.
+	/// </summary>
+	public DateTimeOffset Timestamp { get; set; }
 }
