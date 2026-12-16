@@ -2,8 +2,6 @@ using System;
 
 namespace Signhost.APIClient.Rest;
 
-public delegate void AddHeaders(string name, string value);
-
 public interface ISignhostApiClientSettings
 {
 	/// <summary>

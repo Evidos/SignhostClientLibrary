@@ -19,7 +19,7 @@ public static class HttpResponseMessageErrorHandlingExtensions
 	private const string DefaultErrorMessage = "Unknown Signhost error";
 	private const string DefaultErrorType = "Unknown Signhost Error type";
 
-	private static readonly JsonSerializerOptions Options = new () {
+	private static readonly JsonSerializerOptions Options = new() {
 		PropertyNameCaseInsensitive = true,
 	};
 
