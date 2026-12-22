@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Signhost.APIClient.Rest.DataObjects;
@@ -52,6 +53,12 @@ public class CreateTransactionRequest
 	/// Only JSON objects are allowed (no arrays or primitives).
 	/// </summary>
 	public dynamic? Context { get; set; }
+
+	/// <summary>
+	/// Gets or sets the identifier of the team to create the transaction for.
+	/// When null, the transaction is personal to the caller.
+	/// </summary>
+	public Guid? TeamId { get; set; }
 
 	/// <summary>
 	/// Gets or sets the list of signers for the transaction.
