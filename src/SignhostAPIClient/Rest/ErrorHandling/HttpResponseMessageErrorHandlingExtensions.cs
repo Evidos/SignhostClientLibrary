@@ -43,6 +43,10 @@ public static class HttpResponseMessageErrorHandlingExtensions
 	/// <exception cref="NotFoundException">
 	/// When the request resource (ie transaction id or file id) was not found.
 	/// </exception>
+	/// <exception cref="ConflictException">
+	/// When the request conflicts with the current state of the resource,
+	/// a RetryAfter property is set if available.
+	/// </exception>
 	/// <exception cref="InternalServerErrorException">
 	/// When the API was unable to proces the request at the moment,
 	/// a RetryAfter property is set if available.
@@ -84,6 +88,8 @@ public static class HttpResponseMessageErrorHandlingExtensions
 			HttpStatusCode.Unauthorized => new BadAuthorizationException(errorMessage),
 			HttpStatusCode.BadRequest => new BadRequestException(errorMessage),
 			HttpStatusCode.NotFound => new NotFoundException(errorMessage),
+			HttpStatusCode.Conflict =>
+				new ConflictException(errorMessage, response.Headers.RetryAfter),
 
 			HttpStatusCode.InternalServerError =>
 				new InternalServerErrorException(errorMessage, response.Headers.RetryAfter),

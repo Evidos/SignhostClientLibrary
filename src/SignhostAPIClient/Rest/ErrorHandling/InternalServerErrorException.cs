@@ -22,16 +22,7 @@ public class InternalServerErrorException
 		: base(message)
 	{
 		HelpLink = "https://api.signhost.com/Help";
-
-		if (retryAfter is not null) {
-			if (retryAfter.Date is not null) {
-				RetryAfter = retryAfter.Date;
-			}
-
-			if (retryAfter.Delta is not null) {
-				RetryAfter = DateTimeOffset.Now + retryAfter.Delta;
-			}
-		}
+		RetryAfter = retryAfter.ToDateTimeOffset();
 	}
 
 #if SERIALIZABLE
@@ -43,5 +34,9 @@ public class InternalServerErrorException
 	}
 #endif
 
-	private DateTimeOffset? RetryAfter { get; set; }
+	/// <summary>
+	/// Gets the moment after which the request can be retried, or
+	/// <c>null</c> when the API didn't send a Retry-After header.
+	/// </summary>
+	public DateTimeOffset? RetryAfter { get; private set; }
 }

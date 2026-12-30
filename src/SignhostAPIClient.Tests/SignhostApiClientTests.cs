@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using FluentAssertions;
 using RichardSzalay.MockHttp;
@@ -227,6 +228,45 @@ public class SignhostApiClientTests
 		exception.Which.ResponseBody.Should().Be(expectedResponseBody);
 
 		mockHttp.VerifyNoOutstandingExpectation();
+	}
+
+	[Fact]
+	public async Task When_DeleteTransaction_conflicts_Then_ConflictException_tells_when_to_retry()
+	{
+		MockHttpMessageHandler mockHttp = new();
+		mockHttp
+			.Expect(HttpMethod.Delete, "http://localhost/api/transaction/transactionId")
+			.Respond(_ => new HttpResponseMessage(HttpStatusCode.Conflict) {
+				Headers = { RetryAfter = new RetryConditionHeaderValue(TimeSpan.FromSeconds(5)) },
+				Content = new StringContent("""{"detail":"Still being signed."}"""),
+			});
+
+		using var httpClient = mockHttp.ToHttpClient();
+		SignhostApiClient signhostApiClient = new(settings, httpClient);
+
+		Func<Task> act = () => signhostApiClient.DeleteTransactionAsync("transactionId");
+		var exception = await act.Should().ThrowAsync<ConflictException>();
+		exception.Which.Message.Should().Be("Still being signed.");
+		exception.Which.RetryAfter.Should()
+			.BeCloseTo(DateTimeOffset.Now.AddSeconds(5), TimeSpan.FromSeconds(2));
+
+		mockHttp.VerifyNoOutstandingExpectation();
+	}
+
+	[Fact]
+	public async Task When_a_conflict_has_no_RetryAfter_header_Then_RetryAfter_is_null()
+	{
+		MockHttpMessageHandler mockHttp = new();
+		mockHttp
+			.Expect(HttpMethod.Delete, "http://localhost/api/transaction/transactionId")
+			.Respond(HttpStatusCode.Conflict, new StringContent("{}"));
+
+		using var httpClient = mockHttp.ToHttpClient();
+		SignhostApiClient signhostApiClient = new(settings, httpClient);
+
+		Func<Task> act = () => signhostApiClient.DeleteTransactionAsync("transactionId");
+		var exception = await act.Should().ThrowAsync<ConflictException>();
+		exception.Which.RetryAfter.Should().BeNull();
 	}
 
 	[Fact]

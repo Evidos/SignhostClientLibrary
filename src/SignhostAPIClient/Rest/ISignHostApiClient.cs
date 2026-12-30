@@ -110,6 +110,10 @@ public interface ISignhostApiClient
 	/// <param name="options">Optional <see cref="DeleteTransactionOptions"/>.</param>
 	/// <param name="cancellationToken">A cancellation token.</param>
 	/// <returns>A Task.</returns>
+	/// <exception cref="ErrorHandling.ConflictException">
+	/// When the transaction can't be deleted yet, e.g. while it is still being
+	/// signed. Retry after <see cref="ErrorHandling.ConflictException.RetryAfter"/>.
+	/// </exception>
 	Task DeleteTransactionAsync(
 		string transactionId,
 		DeleteTransactionOptions? options = default,
